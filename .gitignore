@@ -1,0 +1,71 @@
+# ==========================================
+# 1. Project Data, Warehouse & Export Folders
+# ==========================================
+raw_dataset/
+warehouse/
+exports/
+
+# Heavy data & columnar export formats
+*.csv
+*.parquet
+*.json
+*.xlsx
+*.zip
+*.tar.gz
+
+# Optional: Un-ignore small lookup seed file if desired
+!raw_dataset/product_category_name_translation.csv
+
+# ==========================================
+# 2. Local Databases & SQL Dumps
+# ==========================================
+*.db
+*.sqlite
+*.sqlite3
+*.duckdb
+*.duckdb.wal
+*.bak
+*.dump
+*.sql.gz
+
+# ==========================================
+# 3. Credentials & Environment Variables
+# ==========================================
+.env
+.env.*
+*.pem
+*.key
+secrets.yml
+profiles.yml
+
+# ==========================================
+# 4. Data Engineering / Transformation Tools
+# ==========================================
+# dbt artifacts
+target/
+dbt_packages/
+logs/
+.user.yml
+
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# ==========================================
+# 5. Power BI, IDE, SQL Clients & OS Files
+# ==========================================
+# Power BI temporary backup & lock files (keeps main .pbix tracked)
+*.pbix.bak
+~$*.pbix
+
+# Editors, database GUI clients & OS clutter
+.vscode/
+.idea/
+.dbeaver/
+.DS_Store
+Thumbs.db
+*.log
