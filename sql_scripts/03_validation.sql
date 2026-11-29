@@ -1,6 +1,6 @@
--- =====================================================================
--- VALIDATION Scripts for stg_views, dim_tables and Fact_table
--- =====================================================================
+-- =============================================================================
+-- VALIDATION Scripts for stg_views, dim_tables, Fact_table and analytics_marts
+-- =============================================================================
 
 -- ---------------------------------------------------------------------
 -- STG_VIEWS VALIDATIONS
@@ -221,3 +221,53 @@ ORDER BY row_count DESC;
 SELECT MIN(order_purchase_timestamp) AS first_purchase,
        MAX(order_purchase_timestamp) AS last_purchase
 FROM fact_order_items;
+
+
+-- ---------------------------------------------------------------------
+-- STG_VIEWS VALIDATIONS
+-- ---------------------------------------------------------------------
+-- ---------------------------------------------------------------------
+-- MART 1: MART_SALES_MONTHLY_CATEGORY
+-- ---------------------------------------------------------------------
+
+-- 1. Revenue ties back to the fact (diff must be 0)
+SELECT
+    (SELECT SUM(price) FROM fact_order_items
+        WHERE order_status NOT IN ('canceled','unavailable'))   AS fact_revenue,
+    SUM(revenue)                                                AS mart_revenue
+FROM mart_sales_monthly_category;
+
+-- 2. Items tie back too (diff must be 0)
+SELECT
+    (SELECT COUNT(*) FROM fact_order_items
+        WHERE order_status NOT IN ('canceled','unavailable'))   AS fact_items,
+    SUM(items_sold)                                             AS mart_items
+FROM mart_sales_monthly_category;
+
+-- 3. No duplicate grain rows (expect 0 rows)
+SELECT 
+    year_month,
+    product_category, 
+    COUNT(*)
+FROM mart_sales_monthly_category
+GROUP BY 1, 2 
+HAVING COUNT(*) > 1;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
