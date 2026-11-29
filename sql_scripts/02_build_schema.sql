@@ -201,7 +201,126 @@ SELECT
 FROM calender
 ORDER BY date_key;
 
-SELECT * FROM dim_sellers LIMIT 5;
-SELECT * FROM dim_customers LIMIT 5;
-SELECT * FROM dim_products LIMIT 5;
-SELECT * FROM dim_date LIMIT 5;
+
+
+-- =====================================================================
+-- 5. FACT_ORDER_ITEMS (Grain: one row per order line item)
+-- =====================================================================
+
+DROP TABLE IF EXISTS fact_order_items;
+
+CREATE TABLE fact_order_items(
+    order_id                                        VARCHAR,
+    order_item_id                                   VARCHAR,
+    seller_id                                       VARCHAR, 
+    product_id                                      VARCHAR,
+    customer_id                                     VARCHAR,
+    purchase_date_key                               INTEGER, 
+    price                                           DECIMAL(12,2),
+    freight_value                                   DECIMAL(12,2),
+    item_total                                      DECIMAL(12,2),
+    order_status                                    VARCHAR,
+    order_purchase_timestamp                        TIMESTAMP,
+    order_delivered_carrier_date                    TIMESTAMP,
+    order_delivered_customer_date                   TIMESTAMP,
+    order_estimated_delivery_date                   TIMESTAMP,
+    shipping_limit_date                             TIMESTAMP,
+    is_late_delivery                                BOOLEAN,
+    is_late_shipment                                BOOLEAN,
+    delivery_days                                   INTEGER,
+    review_score                                    INTEGER,
+    PRIMARY KEY (order_id, order_item_id)
+);
+
+INSERT INTO fact_order_items(
+    order_id,                                        
+    order_item_id,      
+    seller_id,
+    product_id,                                       
+    customer_id,                                     
+    purchase_date_key,                               
+    price,                                           
+    freight_value,                                   
+    item_total,                                     
+    order_status,
+    order_purchase_timestamp,                                 
+    order_delivered_carrier_date,
+    order_delivered_customer_date,                   
+    order_estimated_delivery_date,                   
+    shipping_limit_date,                            
+    is_late_delivery,                               
+    is_late_shipment,                                
+    delivery_days,                                   
+    review_score  
+)
+
+WITH latest_reviews AS (
+    SELECT
+        order_id,
+        review_score
+    FROM stg_order_reviews
+    QUALIFY ROW_NUMBER() OVER(
+        PARTITION BY order_id
+        ORDER BY review_creation_date DESC, review_answer_timestamp DESC, review_id DESC
+    ) = 1
+)
+
+SELECT
+    oi.order_id, 
+    oi.order_item_id, 
+    oi.seller_id,
+    oi.product_id,
+    o.customer_id,
+    STRFTIME(o.order_purchase_timestamp, '%Y%m%d')::INT  AS purchase_date_key,
+    oi.price,
+    oi.freight_value,
+    (oi.price + oi.freight_value)                          AS item_total,
+    o.order_status,
+    o.order_purchase_timestamp,
+    o.order_delivered_carrier_date,
+    o.order_delivered_customer_date,                 
+    o.order_estimated_delivery_date,                   
+    oi.shipping_limit_date,
+    (o.order_delivered_customer_date > o.order_estimated_delivery_date)             AS is_late_delivery,
+    (o.order_delivered_carrier_date > oi.shipping_limit_date)                       AS is_late_shipment,
+    DATE_DIFF('day', o.order_purchase_timestamp, o.order_delivered_customer_date )  AS delivery_days,
+    r.review_score
+FROM stg_order_items AS oi
+INNER JOIN stg_orders AS o
+    ON o.order_id = oi.order_id
+LEFT JOIN latest_reviews AS r
+    ON o.order_id = r.order_id; 
+
+
+
+
+
+
+/* Keys: 
+order_id, order_item_id, product_id, seller_id, customer_id, purchase_date_key
+Measures: price, freight_value, item_total
+Order attributes: 
+order_status, purchase timestamp, 
+order_delivered_carrier_date, 
+order_delivered_customer_date, 
+order_estimated_delivery_date
+Item attribute: 
+hipping_limit_date
+Derived flags: 
+is_late_delivery (delivered after the estimate), 
+is_late_shipment (carrier date after shipping_limit_date), 
+delivery_days
+
+
+
+
+
+
+
+
+
+
+--SELECT * FROM dim_sellers LIMIT 5;
+--SELECT * FROM dim_customers LIMIT 5;
+--SELECT * FROM dim_products LIMIT 5;
+--SELECT * FROM dim_date LIMIT 5;

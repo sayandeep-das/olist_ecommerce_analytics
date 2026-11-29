@@ -1,5 +1,5 @@
 -- =====================================================================
--- VALIDATION Scripts for stag_views, dim_tables and Fact_table
+-- VALIDATION Scripts for stg_views, dim_tables and Fact_table
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
@@ -118,3 +118,106 @@ SELECT full_date, year, iso_year, week_of_year, day_name
 FROM dim_date
 WHERE year <> iso_year
 ORDER BY full_date;
+
+
+-- ---------------------------------------------------------------------
+-- FACT_ORDER_ITEMS VALIDATION
+-- ---------------------------------------------------------------------
+
+-- 1. Row parity and grain
+--    fact_rows must equal stg_rows. A higher number means a join multiplied rows;
+--    a lower number means items had no matching order and were dropped.
+SELECT
+    (SELECT COUNT(*) FROM stg_order_items)                   AS stg_rows,
+    COUNT(*)                                                 AS fact_rows,
+    COUNT(*) - (SELECT COUNT(*) FROM stg_order_items)        AS row_diff,       -- expect 0
+    COUNT(DISTINCT (order_id, order_item_id))                AS distinct_grain_keys,
+    COUNT(DISTINCT order_id)                                 AS distinct_orders
+FROM fact_order_items;
+
+-- 2. Money parity with staging (all three differences must be 0)
+SELECT
+    (SELECT SUM(price)         FROM stg_order_items)         AS stg_price,
+    SUM(price)                                               AS fact_price,
+    SUM(price)         - (SELECT SUM(price)         FROM stg_order_items) AS price_diff,
+    SUM(freight_value) - (SELECT SUM(freight_value) FROM stg_order_items) AS freight_diff,
+    SUM(item_total)    - (SUM(price) + SUM(freight_value))                AS item_total_diff
+FROM fact_order_items;
+
+-- 3. Orphan checks: every foreign key must exist in its dimension (each expects 0)
+SELECT 'product'  AS dim, COUNT(*) AS orphans
+FROM fact_order_items f LEFT JOIN dim_products  d ON f.product_id = d.product_id
+WHERE d.product_id IS NULL
+UNION ALL
+SELECT 'seller',   COUNT(*)
+FROM fact_order_items f LEFT JOIN dim_sellers   d ON f.seller_id = d.seller_id
+WHERE d.seller_id IS NULL
+UNION ALL
+SELECT 'customer', COUNT(*)
+FROM fact_order_items f LEFT JOIN dim_customers d ON f.customer_id = d.customer_id
+WHERE d.customer_id IS NULL
+UNION ALL
+SELECT 'date',     COUNT(*)
+FROM fact_order_items f LEFT JOIN dim_date      d ON f.purchase_date_key = d.date_key
+WHERE d.date_key IS NULL;
+
+-- 4. Required columns must never be NULL (every count expects 0)
+SELECT
+    COUNT(*) FILTER (WHERE customer_id            IS NULL)      AS null_customer,
+    COUNT(*) FILTER (WHERE purchase_date_key      IS NULL)      AS null_date_key,
+    COUNT(*) FILTER (WHERE order_purchase_timestamp IS NULL)    AS null_purchase_ts,
+    COUNT(*) FILTER (WHERE price                  IS NULL)      AS null_price,
+    COUNT(*) FILTER (WHERE freight_value          IS NULL)      AS null_freight,
+    COUNT(*) FILTER (WHERE order_status           IS NULL)      AS null_status
+FROM fact_order_items;
+
+-- 5. Value sanity (each count expects 0)
+SELECT
+    COUNT(*) FILTER (WHERE price < 0 OR freight_value < 0)             AS negative_money,
+    COUNT(*) FILTER (WHERE item_total <> price + freight_value)        AS item_total_mismatch,
+    COUNT(*) FILTER (WHERE delivery_days < 0)                          AS negative_delivery_days,
+    COUNT(*) FILTER (WHERE review_score NOT BETWEEN 1 AND 5)           AS review_out_of_range
+FROM fact_order_items;
+
+-- 6. Date key matches the purchase timestamp (expect 0)
+SELECT COUNT(*) AS key_mismatch
+FROM fact_order_items
+WHERE purchase_date_key <> CAST(STRFTIME(order_purchase_timestamp, '%Y%m%d') AS INTEGER);
+
+-- 7. Derived flags must agree with the dates they come from (each expects 0)
+SELECT
+    COUNT(*) FILTER (WHERE order_delivered_customer_date IS NULL
+                       AND (is_late_delivery IS NOT NULL OR delivery_days IS NOT NULL)) AS flags_without_delivery,
+    COUNT(*) FILTER (WHERE order_delivered_carrier_date IS NULL
+                       AND is_late_shipment IS NOT NULL)                                AS shipment_flag_without_date,
+    COUNT(*) FILTER (WHERE is_late_delivery
+                       AND order_delivered_customer_date::DATE <= order_estimated_delivery_date::DATE) AS late_flag_wrong
+FROM fact_order_items;
+
+-- 8. One review score per order: the latest-review dedupe must not leave an order
+--    with two different scores across its item rows (expect 0 rows)
+SELECT order_id, COUNT(DISTINCT review_score) AS distinct_scores
+FROM fact_order_items
+GROUP BY order_id
+HAVING COUNT(DISTINCT review_score) > 1;
+
+-- 9. INFORMATIONAL: how much is missing, so you can document it in the README
+SELECT
+    COUNT(*)                                                      AS total_rows,
+    COUNT(*) FILTER (WHERE order_delivered_customer_date IS NULL) AS undelivered_rows,
+    COUNT(*) FILTER (WHERE review_score IS NULL)                  AS no_review_rows,
+    ROUND(100.0 * COUNT(*) FILTER (WHERE is_late_delivery)
+          / NULLIF(COUNT(*) FILTER (WHERE is_late_delivery IS NOT NULL), 0), 2) AS late_delivery_pct,
+    ROUND(100.0 * COUNT(*) FILTER (WHERE is_late_shipment)
+          / NULLIF(COUNT(*) FILTER (WHERE is_late_shipment IS NOT NULL), 0), 2) AS late_shipment_pct
+FROM fact_order_items;
+
+-- 10. INFORMATIONAL: status mix and date range
+SELECT order_status, COUNT(*) AS row_count
+FROM fact_order_items
+GROUP BY order_status
+ORDER BY rows DESC;
+
+SELECT MIN(order_purchase_timestamp) AS first_purchase,
+       MAX(order_purchase_timestamp) AS last_purchase
+FROM fact_order_items;
