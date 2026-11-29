@@ -296,31 +296,3 @@ LEFT JOIN latest_reviews AS r
 
 
 
-/* Keys: 
-order_id, order_item_id, product_id, seller_id, customer_id, purchase_date_key
-Measures: price, freight_value, item_total
-Order attributes: 
-order_status, purchase timestamp, 
-order_delivered_carrier_date, 
-order_delivered_customer_date, 
-order_estimated_delivery_date
-Item attribute: 
-hipping_limit_date
-Derived flags: 
-is_late_delivery (delivered after the estimate), 
-is_late_shipment (carrier date after shipping_limit_date), 
-delivery_days
-
-
-
-
-
-
-
-
-
-
---SELECT * FROM dim_sellers LIMIT 5;
---SELECT * FROM dim_customers LIMIT 5;
---SELECT * FROM dim_products LIMIT 5;
---SELECT * FROM dim_date LIMIT 5;

@@ -191,7 +191,7 @@ SELECT
     COUNT(*) FILTER (WHERE order_delivered_carrier_date IS NULL
                        AND is_late_shipment IS NOT NULL)                                AS shipment_flag_without_date,
     COUNT(*) FILTER (WHERE is_late_delivery
-                       AND order_delivered_customer_date::DATE <= order_estimated_delivery_date::DATE) AS late_flag_wrong
+                       AND order_delivered_customer_date <= order_estimated_delivery_date) AS late_flag_wrong
 FROM fact_order_items;
 
 -- 8. One review score per order: the latest-review dedupe must not leave an order
@@ -216,7 +216,7 @@ FROM fact_order_items;
 SELECT order_status, COUNT(*) AS row_count
 FROM fact_order_items
 GROUP BY order_status
-ORDER BY rows DESC;
+ORDER BY row_count DESC;
 
 SELECT MIN(order_purchase_timestamp) AS first_purchase,
        MAX(order_purchase_timestamp) AS last_purchase
