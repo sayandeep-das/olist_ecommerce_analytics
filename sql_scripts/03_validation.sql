@@ -253,9 +253,30 @@ FROM mart_sales_monthly_category
 GROUP BY 1, 2 
 HAVING COUNT(*) > 1;
 
+-- ---------------------------------------------------------------------
+-- MART 1: MART_SELLER_LOGISTICS_SCORECARD
+-- ---------------------------------------------------------------------
 
+-- 1. One row per seller (expect 0 rows)
+SELECT 
+    seller_id, 
+    COUNT(*) FROM mart_seller_logistics_scorecard 
+GROUP BY seller_id HAVING COUNT(*) > 1;
 
+-- 2. Revenue ties to the fact (diff must be 0)
+SELECT 
+    (SELECT SUM(price) FROM fact_order_items
+        WHERE order_status NOT IN ('canceled','unavailable')) AS fact_revenue,
+    SUM(revenue) AS mart_revenue
+FROM mart_seller_logistics_scorecard;
 
+-- 3. Percentages in range (expect 0)
+SELECT 
+    COUNT(*) FROM mart_seller_logistics_scorecard
+WHERE late_shipment_pct NOT BETWEEN 0 AND 100 OR late_delivery_pct NOT BETWEEN 0 AND 100;
+
+-- 4. Tier mix (informational, for the README)
+SELECT performance_tier, COUNT(*) FROM mart_seller_logistics_scorecard GROUP BY 1 ORDER BY 2 DESC;
 
 
 
