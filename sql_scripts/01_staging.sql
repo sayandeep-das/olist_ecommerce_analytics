@@ -152,6 +152,3 @@ SELECT
     parse_ts(review_answer_timestamp)                   AS review_answer_timestamp
 FROM 'raw_dataset/olist_order_reviews_dataset.csv';
 
-
-
-
