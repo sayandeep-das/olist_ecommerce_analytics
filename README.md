@@ -499,7 +499,7 @@ olist_ecommerce_analytics/
 
 This project uses the **[Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)**, released by Olist under **[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)**. The data is **not** redistributed in this repository. Please download it from Kaggle and respect the licence (attribution, non-commercial use, share-alike).
 
-All SQL and documentation in this repository are my own work, shared for portfolio and learning purposes.
+The SQL code and documentation in this repository are released under the [MIT License](LICENSE). The dataset keeps its own CC BY-NC-SA 4.0 licence.
 
 ---
 
