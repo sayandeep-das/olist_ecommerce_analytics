@@ -14,6 +14,8 @@
 --       downstream analytical queries.
 -- ---------------------------------------------------------------------
 
+
+
 CREATE OR REPLACE TABLE mart_sales_monthly_category AS 
     SELECT
         d.year_month,

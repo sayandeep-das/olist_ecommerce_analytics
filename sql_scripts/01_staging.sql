@@ -37,7 +37,6 @@ COALESCE(
     try_cast(TRIM(x::VARCHAR) AS TIMESTAMP)
 );
 
-
 -- ---------------------------------------------------------------------
 -- 01. Customers
 -- ---------------------------------------------------------------------
@@ -49,7 +48,6 @@ SELECT
     INITCAP(TRIM(customer_city))                            AS customer_city,
     UPPER(TRIM(customer_state))                             AS customer_state
 FROM 'raw_dataset/olist_customers_dataset.csv';
-
 
 -- ---------------------------------------------------------------------
 -- 02. Orders

@@ -32,7 +32,7 @@ CREATE OR REPLACE MACRO region(x) AS
 -- Grain: one row per customer_id (order-level ID; a returning person has several rows)
 -- ---------------------------------------------------------------------
 
-DROP TABLE IF EXISTS dim_customers;
+DROP TABLE IF EXISTS dim_customers; 
 
 CREATE TABLE dim_customers (
     customer_id        VARCHAR   PRIMARY KEY,
@@ -293,6 +293,4 @@ LEFT JOIN latest_reviews AS r
 
 
 
-
-
-
+ 
