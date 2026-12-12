@@ -1,8 +1,9 @@
 -- =====================================================================
 -- MASTER PIPELINE SCRIPT: Olist E-Commerce Data Warehouse
 -- Executes Staging -> Core Star Schema -> Data Quality Validation
--- Run from project root: duckdb warehouse/olist_warehouse.duckdb < sql_scripts/00_run_pipeline.sql
+-- Run from project root: duckdb warehouse/olist.duckdb < sql_scripts/00_run_pipeline.sql
 -- =====================================================================
+
 
 .echo on
 .timer on

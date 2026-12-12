@@ -1,23 +1,22 @@
 # ==========================================
-# 1. Project Data, Warehouse & Export Folders
+# 1. Project data (never commit; see README for download)
 # ==========================================
-raw_dataset/
-warehouse/
-exports/
+raw_dataset/*
+!raw_dataset/.gitkeep
+warehouse/*
+!warehouse/.gitkeep
+exports/*
+!exports/.gitkeep
 
-# Heavy data & columnar export formats
+# Heavy data and columnar formats
 *.csv
 *.parquet
-*.json
 *.xlsx
 *.zip
 *.tar.gz
 
-# Optional: Un-ignore small lookup seed file if desired
-!raw_dataset/product_category_name_translation.csv
-
 # ==========================================
-# 2. Local Databases & SQL Dumps
+# 2. Local databases and dumps
 # ==========================================
 *.db
 *.sqlite
@@ -29,7 +28,7 @@ exports/
 *.sql.gz
 
 # ==========================================
-# 3. Credentials & Environment Variables
+# 3. Credentials and environment
 # ==========================================
 .env
 .env.*
@@ -39,15 +38,12 @@ secrets.yml
 profiles.yml
 
 # ==========================================
-# 4. Data Engineering / Transformation Tools
+# 4. Future tooling (dbt, Python)
 # ==========================================
-# dbt artifacts
 target/
 dbt_packages/
 logs/
 .user.yml
-
-# Python & Jupyter
 __pycache__/
 *.py[cod]
 .venv/
@@ -56,13 +52,8 @@ env/
 .ipynb_checkpoints/
 
 # ==========================================
-# 5. Power BI, IDE, SQL Clients & OS Files
+# 5. Editor and OS clutter
 # ==========================================
-# Power BI temporary backup & lock files (keeps main .pbix tracked)
-*.pbix.bak
-~$*.pbix
-
-# Editors, database GUI clients & OS clutter
 .vscode/
 .idea/
 .dbeaver/

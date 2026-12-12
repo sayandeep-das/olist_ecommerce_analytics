@@ -107,7 +107,7 @@ SELECT
     late_delivery_pct,
     avg_delivery_days,
     CASE 
-        WHEN orders < 5                                                         THEN 'Low Value'
+        WHEN orders < 5                                                         THEN 'Low Volume'
         WHEN avg_review_score >= 4.2 AND COALESCE(late_shipment_pct, 0) <= 5.0  THEN 'Top Performer'
         WHEN avg_review_score < 3.5  OR  COALESCE(late_shipment_pct, 0) > 15.0  THEN 'At Risk'
         ELSE 'Standard'

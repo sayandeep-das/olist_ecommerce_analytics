@@ -15,12 +15,12 @@
 --     percentages there are misleading. Filter them out if they distort the view.
 -- ===========================================================================
 
-WITH month_sales AS(
+WITH month_sales AS (
     SELECT
         year_month,
         SUM(revenue) AS monthly_revenue
     FROM mart_sales_monthly_category
-    WHERE year_month NOT IN ('2016-09', '2016-12', '2018-09')
+    WHERE year_month NOT IN ('2016-09', '2016-10', '2016-12', '2018-09')   
     GROUP BY year_month
 )
 SELECT
@@ -29,16 +29,19 @@ SELECT
     LAG(monthly_revenue) OVER (ORDER BY year_month)                     AS previous_month_revenue,
     ROUND(
         100 * (monthly_revenue - LAG(monthly_revenue) OVER (ORDER BY year_month))
-        / NULLIF (LAG(monthly_revenue) OVER (ORDER BY year_month), 0), 2
+        / NULLIF(LAG(monthly_revenue) OVER (ORDER BY year_month), 0), 2
     )                                                                   AS mom_growth_pct,
     SUM(monthly_revenue) OVER (
-        ORDER BY monthly_revenue
-        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW):: DECIMAL     AS running_total,
-    ROUND(AVG(monthly_revenue) OVER(
-        ORDER BY monthly_revenue
-        ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2):: DECIMAL         AS moving_avg_3m,
+        ORDER BY year_month
+        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    )::DECIMAL(14,2)                                                    AS running_total,
+    ROUND(AVG(monthly_revenue) OVER (
+        ORDER BY year_month
+        ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+    ), 2)::DECIMAL(14,2)                                                AS moving_avg_3m    
 FROM month_sales
-ORDER BY year_month; 
+ORDER BY year_month;
+
 
 -- ===========================================================================
 -- Q2. How well do we deliver, and does lateness hurt reviews?
