@@ -188,7 +188,7 @@ ORDER BY
     CASE performance_tier
         WHEN 'Top Performer'  THEN 1
         WHEN 'Standard'       THEN 2
-        WHEN 'Low Value'      THEN 3
+        WHEN 'Low Volume'      THEN 3
         WHEN 'AT Risk'        THEN 4
         ELSE 5
     END; 
